@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+// This tells the compiler where to put the generated Go files
+option go_package = "github.com/manavgawas/syncora-flow/pkg/proto";
+
+package flow;
+
+// The Orchestrator Service hosted by the Engine
+service Orchestrator {
+  // Worker asks for a job
+  rpc PollTask (PollRequest) returns (TaskResponse);
+  // Worker says "I'm done"
+  rpc CompleteTask (TaskResult) returns (Ack);
+  // Worker says "I failed"
+  rpc FailTask (TaskResult) returns (Ack);
+}
+
+message PollRequest {
+  string worker_id = 1;
+  string task_type = 2; // e.g., "process-payment"
+}
+
+message TaskResponse {
+  string task_id = 1;
+  string payload = 2; // JSON string containing task details
+  bool has_task = 3;  // False if no tasks are available
+}
+
+message TaskResult {
+  string task_id = 1;
+  string worker_id = 2;
+  string error_message = 3; // Empty if successful
+}
+
+message Ack {
+  bool success = 1;
+}
